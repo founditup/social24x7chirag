@@ -1,0 +1,56 @@
+{
+  "expo": {
+    "name": "Social 24x7",
+    "slug": "social-24x7",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.social24x7.app",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.social24x7.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Social 24x7 to select and share photos.",
+          "cameraPermission": "Allow Social 24x7 to capture posts and stories."
+        }
+      ],
+      "expo-video"
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "76bae438-edc1-480d-8bf3-40784cf21043"
+      }
+    },
+    "owner": "chiragsocial247s-team",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/76bae438-edc1-480d-8bf3-40784cf21043"
+    }
+  }
+}

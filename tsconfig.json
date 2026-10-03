@@ -1,0 +1,7 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true
+  },
+  "exclude": ["dist", "output", "src/**/*.test.ts", "scripts", "supabase/functions"]
+}
