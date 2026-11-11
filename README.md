@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/icon.png" width="128" height="128" alt="Social 24x7 application icon" />
+  <img src="assets/social24x7-logo.png" width="144" height="144" alt="Social 24x7 logo — 24-7 inside a lime chat bubble" />
 
   # Social 24x7
 
