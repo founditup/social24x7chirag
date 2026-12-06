@@ -22,7 +22,7 @@ test("checkout is buyer-owned, validates COD KYC, clears the cart, and keeps cre
   assert.match(sql, /promotion_id,\s+promotion_click_id,\s+creator_id/s);
 });
 
-test("demo online payment is captured without an admin confirmation workflow", async () => {
+test("legacy non-production demo payment behavior remains explicit and auditable", async () => {
   const sql = await checkoutMigration();
 
   assert.match(sql, /selected_payment_status := case when selected_payment_method = 'cod' then 'cod_pending' else 'captured_test' end/);
@@ -89,4 +89,43 @@ test("cart and checkout only use full-screen loaders before first hydration", as
   assert.match(screen, /setHydrated\(true\)/);
   assert.match(screen, /if \(loading && !hydrated\) return <LoadingState label="Loading your bag…"/);
   assert.match(screen, /if \(loading && !hydrated\) return <LoadingState label="Preparing secure checkout…"/);
+});
+
+test("commerce canonicalizes Indian states on both client and server", async () => {
+  const helper = await readFile(new URL("indiaStateCodes.ts", import.meta.url), "utf8");
+  const hardening = await readFile(
+    new URL("../../../supabase/migrations/20261206230705_commerce_order_state_hardening.sql", import.meta.url),
+    "utf8",
+  );
+  assert.match(helper, /KARNATAKA:\s*"KA"/);
+  assert.match(helper, /TELANGANA:\s*"TS"/);
+  assert.match(helper, /throw new Error\("Select a valid Indian state or union territory\."\)/);
+  assert.match(hardening, /private\.india_state_code/);
+  assert.match(hardening, /canonicalize_buyer_delivery_address_state/);
+  assert.match(hardening, /canonicalize_storefront_state/);
+  assert.match(hardening, /canonicalize_seller_application_state/);
+  assert.match(hardening, /guard_checkout_payment_mode/);
+  assert.match(hardening, /Online payment is unavailable until a verified payment provider is connected/);
+  assert.match(hardening, /function private\.canonicalize_commerce_state\(\)[\s\S]*?security definer[\s\S]*?set search_path = ''/);
+  assert.match(hardening, /function private\.guard_checkout_payment_mode\(\)[\s\S]*?security definer[\s\S]*?set search_path = ''/);
+});
+
+test("orders receive a stable public reference and seller delivery projection", async () => {
+  const hardening = await readFile(new URL("../../../supabase/migrations/20261206230705_commerce_order_state_hardening.sql", import.meta.url), "utf8");
+  const repository = await readFile(new URL("supabaseShopRepository.ts", import.meta.url), "utf8");
+  const sellerStudio = await readFile(new URL("SellerStudioScreen.tsx", import.meta.url), "utf8");
+  assert.match(hardening, /public_order_number text/);
+  assert.match(hardening, /create unique index if not exists orders_public_order_number_key/);
+  assert.match(repository, /public_order_number/);
+  assert.match(repository, /delivery_address_snapshot/);
+  assert.match(sellerStudio, /order\.publicOrderNumber/);
+  assert.match(sellerStudio, /order\.deliveryAddress\.recipientName/);
+});
+
+test("production checkout does not offer or claim demo online payment", async () => {
+  const screen = await readFile(new URL("CartCheckoutScreens.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(screen, /Online Payment \/ UPI \(Demo\)/);
+  assert.doesNotMatch(screen, /Place Demo Online Order/);
+  assert.doesNotMatch(screen, /protected by Supabase row-level security/);
+  assert.match(screen, /Online payment will appear here after a verified payment provider is connected/);
 });

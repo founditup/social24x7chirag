@@ -53,7 +53,7 @@ Seller onboarding
 
 | Role | Account | Use for | Notes |
 | --- | --- | --- | --- |
-| Commerce Admin | `admin@gmail.com` | `/commerce/admin` review queues, KYC test controls, external payment test controls, returns | Admin is not automatically seller/creator; the hub may show Seller/Creator not applied for admin. |
+| Commerce Admin | Separately provisioned account | `/commerce/admin` review queues, KYC test controls, external payment test controls, returns | Admin is not automatically seller/creator; the hub may show Seller/Creator not applied for admin. |
 | Approved Seller + Creator + Professional | `naveen.qa24@gmail.com` | Seller tools, product studio, advanced seller studio, creator workspace, commissions | This is the main demo account for “business owner plus creator” flows. |
 | Normal Buyer | `yogesh.qa24@gmail.com` | Creator-attributed buyer link, cart, checkout, buyer KYC behavior, unboxing evidence, returns | KYC is controlled by Admin test controls for the demo build. |
 | Additional QA users | `arjun.qa24@gmail.com`, `kavya.qa24@gmail.com` | Negative tests and alternate-user permission checks | Use only if you need a second buyer/non-admin account. |
@@ -676,7 +676,7 @@ Client talk track:
 
 How to reach:
 
-- Sign in as `admin@gmail.com`.
+- Sign in with the separately provisioned Commerce Admin account.
 - Open `/commerce/admin`.
 - Or from `/commerce`, click Admin review when visible.
 
@@ -1022,7 +1022,7 @@ Client talk track:
 
 ### D. Admin product approval
 
-- Sign in as `admin@gmail.com`.
+- Sign in with the separately provisioned Commerce Admin account.
 - Open `/commerce/admin`.
 - Refresh applications.
 - Scroll to Product approval queue.

@@ -32,6 +32,7 @@ import {
 import type {
   MediaPicker,
   MediaUploader,
+  PickedMedia,
   ShareToChat,
   SocialComment,
   SocialPost,
@@ -159,6 +160,7 @@ export function SocialScreen({
   const [caption, setCaption] = useState("");
   const [picked, setPicked] = useState<{
     uri: string;
+    file?: PickedMedia;
     uploadUrl?: string;
     mediaPath?: string;
     mediaType?: "image" | "video";
@@ -170,6 +172,8 @@ export function SocialScreen({
   const [storyIndex, setStoryIndex] = useState<number | null>(null);
   const [storyQueue, setStoryQueue] = useState<SocialStory[]>([]);
   const [storyComposerOpen, setStoryComposerOpen] = useState(false);
+  const [storyMediaDraft, setStoryMediaDraft] = useState<PickedMedia | null>(null);
+  const [storySubmitting, setStorySubmitting] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
@@ -225,59 +229,51 @@ export function SocialScreen({
   }, [load]);
 
   const mediaEnabled = Boolean(pickMedia && uploadMedia);
-  const selectAndUpload = async (
-    target: "post" | "story",
-  ): Promise<UploadedMedia | null> => {
-    if (!pickMedia || !uploadMedia) {
-      Alert.alert(
-        "Media upload needs setup",
-        "Install expo-image-picker and pass pickMedia plus uploadMedia to SocialScreen.",
-      );
-      return null;
-    }
-    try {
-      const file = await pickMedia();
-      if (!file) return null;
-      return await uploadMedia(file, target);
-    } catch {
-      Alert.alert(
-        "Upload failed",
-        "Your photo or video was not posted. Check your connection and try again.",
-      );
-      return null;
-    }
-  };
-
   const choosePostMedia = async () => {
     if (!pickMedia || !uploadMedia) {
-      void selectAndUpload("post");
+      Alert.alert(
+        "Media unavailable",
+        "Photo and video sharing is not available right now.",
+      );
       return;
     }
     try {
       const file = await pickMedia();
       if (!file) return;
-      setPicked({ uri: file.uri });
-      const uploaded = await uploadMedia(file, "post");
-      setPicked({
-        uri: file.uri,
-        uploadUrl: uploaded.url,
-        mediaPath: uploaded.path,
-        mediaType: uploaded.mediaType,
-        thumbnailUrl: uploaded.thumbnailUrl,
-        thumbnailPath: uploaded.thumbnailPath,
-      });
+      setPicked({ uri: file.uri, file, mediaType: file.mediaType });
     } catch {
       setPicked(null);
       Alert.alert(
-        "Upload failed",
-        "Your photo or video was not posted. Check your connection and try again.",
+        "Media unavailable",
+        "That photo or video could not be opened. Please choose another one.",
       );
     }
   };
 
+  const chooseStoryMedia = async () => {
+    if (!pickMedia || !uploadMedia) {
+      Alert.alert("Media unavailable", "Photo and video sharing is not available right now.");
+      return;
+    }
+    try {
+      const file = await pickMedia();
+      if (file) setStoryMediaDraft(file);
+    } catch {
+      Alert.alert("Media unavailable", "That photo or video could not be opened. Please choose another one.");
+    }
+  };
+
   const createStory = async () => {
-    const uploaded = await selectAndUpload("story");
-    if (!uploaded) return;
+    if (!storyMediaDraft || !uploadMedia || storySubmitting) return;
+    setStorySubmitting(true);
+    let uploaded;
+    try {
+      uploaded = await uploadMedia(storyMediaDraft, "story");
+    } catch {
+      Alert.alert("Story not shared", "The upload failed. Check your connection and try again.");
+      setStorySubmitting(false);
+      return;
+    }
     const createdAt = new Date().toISOString();
     const temporary: SocialStory = {
       id: `pending-story-${Date.now()}`,
@@ -293,6 +289,8 @@ export function SocialScreen({
       seen: false,
     };
     setStories((current) => [temporary, ...current]);
+    setStoryComposerOpen(false);
+    setStoryMediaDraft(null);
     try {
       const saved = await repository.createStory({
         contentType: "media",
@@ -313,6 +311,8 @@ export function SocialScreen({
         "Story not published",
         "Nothing was shared. Please try again.",
       );
+    } finally {
+      setStorySubmitting(false);
     }
   };
 
@@ -359,17 +359,35 @@ export function SocialScreen({
 
   const publish = async () => {
     const cleanCaption = caption.trim();
-    if (!cleanCaption && !picked?.uploadUrl) return;
+    if (!cleanCaption && !picked) return;
     setSubmitting(true);
+    let uploaded: UploadedMedia | null = picked?.uploadUrl
+      ? {
+          url: picked.uploadUrl,
+          path: picked.mediaPath,
+          mediaType: picked.mediaType || "image" as const,
+          thumbnailUrl: picked.thumbnailUrl,
+          thumbnailPath: picked.thumbnailPath,
+        }
+      : null;
+    if (picked?.file && uploadMedia) {
+      try {
+        uploaded = await uploadMedia(picked.file, "post");
+      } catch {
+        Alert.alert("Post not published", "The upload failed. Check your connection and try again.");
+        setSubmitting(false);
+        return;
+      }
+    }
     const optimistic: SocialPost = {
       id: `pending-${Date.now()}`,
       author: viewer,
       caption: cleanCaption,
-      mediaUrl: picked?.uploadUrl,
-      mediaPath: picked?.mediaPath,
-      mediaType: picked?.mediaType,
-      thumbnailUrl: picked?.thumbnailUrl,
-      thumbnailPath: picked?.thumbnailPath,
+      mediaUrl: uploaded?.url,
+      mediaPath: uploaded?.path,
+      mediaType: uploaded?.mediaType,
+      thumbnailUrl: uploaded?.thumbnailUrl,
+      thumbnailPath: uploaded?.thumbnailPath,
       topicSlugs: inferTopics(cleanCaption),
       createdAt: new Date().toISOString(),
       likeCount: 0,
@@ -458,6 +476,45 @@ export function SocialScreen({
     }
   };
 
+  const confirmDeletePost = (post: SocialPost) => {
+    Alert.alert(
+      "Delete post?",
+      "This removes the post and its comments from your profile.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: () => {
+            void repository
+              .deletePost(post.id)
+              .then(() => setPosts((current) => current.filter((item) => item.id !== post.id)))
+              .catch(() => Alert.alert("Post not deleted", "Please try again."));
+          },
+        },
+      ],
+    );
+  };
+
+  const confirmDeleteStory = (story: SocialStory) => {
+    Alert.alert("Delete story?", "This story will no longer be visible.", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: () => {
+          void repository
+            .deleteStory(story.id)
+            .then(() => {
+              setStories((current) => current.filter((item) => item.id !== story.id));
+              setStoryIndex(null);
+            })
+            .catch(() => Alert.alert("Story not deleted", "Please try again."));
+        },
+      },
+    ]);
+  };
+
   const storyGroups = useMemo(() => groupStoriesByAuthor(stories), [stories]);
   const openStoryGroup = useCallback(
     (authorId: string) => {
@@ -516,6 +573,7 @@ export function SocialScreen({
               onOpenComments?.(post);
             }}
             onShareToChat={onShareToChat}
+            onDelete={() => confirmDeletePost(item)}
           />
         )}
         refreshControl={
@@ -558,14 +616,20 @@ export function SocialScreen({
         stories={storyQueue}
         initialIndex={storyIndex}
         close={() => setStoryIndex(null)}
+        viewerId={viewer.id}
+        onDelete={confirmDeleteStory}
       />
       <StoryComposer
         visible={storyComposerOpen}
-        close={() => setStoryComposerOpen(false)}
-        createMedia={() => {
+        close={() => {
+          if (storySubmitting) return;
           setStoryComposerOpen(false);
-          void createStory();
+          setStoryMediaDraft(null);
         }}
+        mediaDraft={storyMediaDraft}
+        chooseMedia={() => void chooseStoryMedia()}
+        createMedia={() => void createStory()}
+        submitting={storySubmitting}
         createText={(text, background) =>
           void createTextStory(text, background)
         }
@@ -844,16 +908,22 @@ function storyBackground(value: SocialStory["backgroundStyle"]) {
 function StoryComposer({
   visible,
   close,
+  mediaDraft,
+  chooseMedia,
   createMedia,
   createText,
+  submitting,
 }: {
   visible: boolean;
   close: () => void;
+  mediaDraft: PickedMedia | null;
+  chooseMedia: () => void;
   createMedia: () => void;
   createText: (
     text: string,
     background: (typeof STORY_BACKGROUNDS)[number],
   ) => void;
+  submitting: boolean;
 }) {
   const [mode, setMode] = useState<"choose" | "text">("choose");
   const [draft, setDraft] = useState("");
@@ -886,9 +956,40 @@ function StoryComposer({
           </Text>
           <View style={{ width: 27 }} />
         </View>
-        {mode === "choose" ? (
+        {mediaDraft ? (
+          <View style={styles.storyMediaComposer}>
+            {mediaDraft.mediaType === "video" ? (
+              <SocialVideo uri={mediaDraft.uri} style={styles.storyDraftPreview} controls />
+            ) : (
+              <Image source={{ uri: mediaDraft.uri }} style={styles.storyDraftPreview} resizeMode="contain" />
+            )}
+            <Text style={styles.storyComposerChoiceCopy}>
+              Preview your story before sharing it for 24 hours.
+            </Text>
+            <View style={styles.storyDraftActions}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Choose different story media"
+                disabled={submitting}
+                onPress={chooseMedia}
+                style={styles.storyDraftSecondary}
+              >
+                <Text style={styles.storyDraftSecondaryText}>Choose another</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Share media story"
+                disabled={submitting}
+                onPress={createMedia}
+                style={styles.publishStoryButton}
+              >
+                <Text style={styles.publishStoryButtonText}>{submitting ? "Sharing…" : "Share story"}</Text>
+              </Pressable>
+            </View>
+          </View>
+        ) : mode === "choose" ? (
           <View style={styles.storyComposerChoices}>
-            <Pressable style={styles.storyComposerChoice} onPress={createMedia}>
+            <Pressable style={styles.storyComposerChoice} onPress={chooseMedia}>
               <ImagePlus color={brand} size={28} />
               <Text style={styles.storyComposerChoiceTitle}>
                 Photo or video
@@ -1171,10 +1272,14 @@ function StoryViewer({
   stories,
   initialIndex,
   close,
+  viewerId,
+  onDelete,
 }: {
   stories: SocialStory[];
   initialIndex: number | null;
   close: () => void;
+  viewerId: string;
+  onDelete: (story: SocialStory) => void;
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [elapsed, setElapsed] = useState(0);
@@ -1266,6 +1371,21 @@ function StoryViewer({
                   h
                 </Text>
               </View>
+              {story.author.id === viewerId ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Story options"
+                  onPress={() =>
+                    Alert.alert("Story options", undefined, [
+                      { text: "Cancel", style: "cancel" },
+                      { text: "Delete story", style: "destructive", onPress: () => onDelete(story) },
+                    ])
+                  }
+                  style={styles.storyViewerClose}
+                >
+                  <MoreHorizontal color="#ffffff" size={25} />
+                </Pressable>
+              ) : null}
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Close story"
@@ -1340,6 +1460,7 @@ function PostCard({
   onProfile,
   onComments,
   onShareToChat,
+  onDelete,
 }: {
   post: SocialPost;
   viewerId: string;
@@ -1348,6 +1469,7 @@ function PostCard({
   onProfile?: (u: SocialUser) => void;
   onComments?: (post: SocialPost) => void;
   onShareToChat?: ShareToChat;
+  onDelete: () => void;
 }) {
   const ownPost = post.author.id === viewerId;
   return (
@@ -1394,7 +1516,21 @@ function PostCard({
             </Text>
           </Pressable>
         ) : null}
-        <MoreHorizontal size={25} color={ink} />
+        {ownPost ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Post options"
+            onPress={() =>
+              Alert.alert("Post options", undefined, [
+                { text: "Cancel", style: "cancel" },
+                { text: "Delete post", style: "destructive", onPress: onDelete },
+              ])
+            }
+            style={styles.postOptionsButton}
+          >
+            <MoreHorizontal size={25} color={ink} />
+          </Pressable>
+        ) : null}
       </View>
       {post.mediaUrl ? (
         post.mediaType === "video" ? (
@@ -1643,13 +1779,13 @@ function Composer({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Publish post"
-            disabled={submitting || (!caption.trim() && !picked?.uploadUrl)}
+            disabled={submitting || (!caption.trim() && !picked)}
             onPress={submit}
           >
             <Text
               style={[
                 styles.publish,
-                (submitting || (!caption.trim() && !picked?.uploadUrl)) &&
+                (submitting || (!caption.trim() && !picked)) &&
                   styles.disabled,
               ]}
             >
@@ -1676,11 +1812,9 @@ function Composer({
           <ImagePlus color={brand} size={22} />
           <Text style={styles.mediaText}>
             {picked
-              ? picked.uploadUrl
-                ? picked.mediaType === "video"
-                  ? "Video attached"
-                  : "Photo attached"
-                : "Uploading media…"
+              ? picked.mediaType === "video"
+                ? "Video ready to post"
+                : "Photo ready to post"
               : mediaEnabled
                 ? "Add photo or video"
                 : "Add media (setup required)"}
@@ -2095,6 +2229,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 10,
   },
+  postOptionsButton: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   author: { flex: 1 },
   authorNameRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   authorName: { color: "#111111", fontWeight: "800", fontSize: 16 },
@@ -2242,6 +2382,26 @@ const styles = StyleSheet.create({
   },
   composerScreen: { flex: 1, backgroundColor: "#fff" },
   storyComposerChoices: { padding: 18, gap: 14 },
+  storyMediaComposer: { flex: 1, padding: 18, gap: 16 },
+  storyDraftPreview: {
+    flex: 1,
+    width: "100%",
+    minHeight: 320,
+    borderRadius: 24,
+    backgroundColor: "#111111",
+    overflow: "hidden",
+  },
+  storyDraftActions: { flexDirection: "row", alignItems: "center", gap: 12 },
+  storyDraftSecondary: {
+    minHeight: 54,
+    paddingHorizontal: 18,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: "#C8D1CC",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  storyDraftSecondaryText: { color: ink, fontWeight: "800" },
   storyComposerChoice: {
     minHeight: 150,
     padding: 20,

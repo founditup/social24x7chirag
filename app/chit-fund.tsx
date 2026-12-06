@@ -1,5 +1,5 @@
-import ChitFundScreen from "../src/features/financial/ChitFundScreen";
+import { ProductionFeatureUnavailable } from "../src/features/discover/ProductionFeatureUnavailable";
 
 export default function ChitFundPage() {
-  return <ChitFundScreen />;
+  return <ProductionFeatureUnavailable title="Chit Fund" />;
 }

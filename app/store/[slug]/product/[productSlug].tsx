@@ -145,8 +145,7 @@ export default function ProductPage() {
               <Text style={styles.title}>{product.name}</Text>
               <Text style={styles.price}>{formatInr(product.pricePaise)}</Text>
               <Text style={styles.meta}>
-                {product.category} · SKU {product.sku || "NA"} · Inventory{" "}
-                {product.inventory}
+                {product.category}{product.inStock && product.inventory <= 5 ? ` · Only ${product.inventory} left` : ""}
               </Text>
               <Text style={styles.description}>{product.description}</Text>
 

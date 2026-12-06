@@ -127,6 +127,64 @@ test("customer business messages expose the verified representative badge", () =
   assert.match(screen, /message\.businessRepresentative\.verified[\s\S]*accessibilityLabel="Verified representative"/);
 });
 
+test("business chat requests remain nonblocking and deduplicate by participant", () => {
+  const screen = readFileSync(new URL("./ChatScreen.tsx", import.meta.url), "utf8");
+
+  assert.match(screen, /new Map<string, Conversation>\(\)/);
+  assert.match(screen, /const key = conversation\.participant\.id/);
+  assert.doesNotMatch(screen, /shownRequestSignatureRef/);
+  assert.doesNotMatch(
+    screen,
+    /incomingRequestSignature[\s\S]*setRequestsOpen\(true\)/,
+  );
+});
+
+test("order event cards show items, platform fee, and paid total", () => {
+  const screen = readFileSync(new URL("./ChatScreen.tsx", import.meta.url), "utf8");
+
+  assert.match(screen, /Items \{formatMinor\(message\.order\.subtotalMinor/);
+  assert.match(
+    screen,
+    /Platform fee[\s\S]*message\.order\.totalMinor - message\.order\.subtotalMinor/,
+  );
+  assert.match(screen, /Total\{" "\}[\s\S]*message\.order\.totalMinor/);
+});
+
+test("order chats get assignments and storefront owners retain reply access", () => {
+  const migration = readFileSync(
+    new URL(
+      "../../../supabase/migrations/20261206230456_harden_business_chat_assignments.sql",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+
+  assert.match(
+    migration,
+    /ensure_order_business_conversation[\s\S]*insert into public\.business_conversation_assignments/i,
+  );
+  assert.match(
+    migration,
+    /where conversation\.kind = 'business'[\s\S]*on conflict \(conversation_id\) do nothing/i,
+  );
+  assert.match(
+    migration,
+    /can_reply_business_assignment[\s\S]*storefront\.owner_id = auth\.uid\(\)/i,
+  );
+  assert.match(
+    migration,
+    /count\(distinct credential\.user_id\)[\s\S]*customer_match_count <> 1/i,
+  );
+  assert.match(
+    migration,
+    /set search_path = ''/i,
+  );
+  assert.match(
+    migration,
+    /revoke all on function private\.ensure_order_business_conversation\(uuid\)/i,
+  );
+});
+
 test("validates location bounds", () => {
   assert.deepEqual(
     toLocation({

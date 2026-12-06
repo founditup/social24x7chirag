@@ -258,7 +258,6 @@ export default function ChatScreen({
   const hasLoadedOnceRef = useRef(false);
   const loadSeqRef = useRef(0);
   const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const shownRequestSignatureRef = useRef<string | null>(null);
   const initialConversationOpenedRef = useRef(false);
   const messageSignatureRef = useRef("");
   const selectedRefreshInFlightRef = useRef(false);
@@ -586,26 +585,23 @@ export default function ChatScreen({
     [visibleSegmentConversations],
   );
   const incomingRequests = useMemo(
-    () =>
-      conversations.filter(
-        (conversation) => conversation.requestStatus === "pending_incoming",
-      ),
+    () => {
+      const uniqueByParticipant = new Map<string, Conversation>();
+      conversations
+        .filter(
+          (conversation) => conversation.requestStatus === "pending_incoming",
+        )
+        .forEach((conversation) => {
+          const key = conversation.participant.id;
+          const current = uniqueByParticipant.get(key);
+          if (!current || current.updatedAt < conversation.updatedAt) {
+            uniqueByParticipant.set(key, conversation);
+          }
+        });
+      return [...uniqueByParticipant.values()];
+    },
     [conversations],
   );
-  const incomingRequestSignature = useMemo(
-    () =>
-      incomingRequests
-        .map((request) => request.id)
-        .sort()
-        .join("|"),
-    [incomingRequests],
-  );
-  useEffect(() => {
-    if (!incomingRequestSignature || selectedRef.current) return;
-    if (shownRequestSignatureRef.current === incomingRequestSignature) return;
-    shownRequestSignatureRef.current = incomingRequestSignature;
-    setRequestsOpen(true);
-  }, [incomingRequestSignature]);
   const acceptIncomingRequest = async (conversation: Conversation) => {
     try {
       setAcceptingId(conversation.id);
@@ -3039,9 +3035,7 @@ function BusinessPlaceholder({
         </View>
         <Text style={styles.businessTitle}>Business chats stay separate</Text>
         <Text style={styles.businessText}>
-          Storefront conversations will appear here once you open a verified
-          business chat. We kept this segment safe instead of inventing new chat
-          types.
+          Chats with stores appear here after you start a business conversation.
         </Text>
         {onBusinessSearch ? (
           <Pressable
@@ -3319,6 +3313,16 @@ function MessageBubble({
                   {item.quantity} × {item.title}
                 </Text>
               ))}
+              <Text style={[styles.orderEventMeta, mine && styles.mineText]}>
+                Items {formatMinor(message.order.subtotalMinor, message.order.currency)}
+              </Text>
+              <Text style={[styles.orderEventMeta, mine && styles.mineText]}>
+                Platform fee{" "}
+                {formatMinor(
+                  Math.max(message.order.totalMinor - message.order.subtotalMinor, 0),
+                  message.order.currency,
+                )}
+              </Text>
               <Text style={[styles.orderEventTotal, mine && styles.mineText]}>
                 Total{" "}
                 {formatMinor(message.order.totalMinor, message.order.currency)}

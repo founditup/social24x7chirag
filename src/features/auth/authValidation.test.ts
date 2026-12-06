@@ -20,17 +20,15 @@ test("normalizes email and username without changing passwords", () => {
 
 test("login validation rejects missing and malformed values", () => {
   assert.deepEqual(
-    validateLogin({ email: "bad", phone: "12", password: "" }).errors,
+    validateLogin({ email: "bad", password: "" }).errors,
     {
       email: "Enter a valid email address.",
-      phone: "Enter a valid phone number.",
       password: "Enter your password.",
     },
   );
   assert.equal(
     validateLogin({
       email: "person@example.com",
-      phone: "9000000000",
       password: " secret ",
     }).valid,
     true,
@@ -82,7 +80,7 @@ test("signup validation accepts a production-ready payload", () => {
 test("maps authentication failures to safe user-facing messages", () => {
   assert.equal(
     loginErrorMessage({ code: "invalid_credentials" }),
-    "Incorrect email, phone number or password.",
+    "Incorrect email or password.",
   );
   assert.equal(
     loginErrorMessage({ code: "email_not_confirmed" }),
@@ -95,6 +93,14 @@ test("maps authentication failures to safe user-facing messages", () => {
   assert.equal(
     signupErrorMessage({ message: "database internals leaked here" }),
     "Unable to create your account right now. Please try again.",
+  );
+  assert.equal(
+    loginErrorMessage({ status: 429, message: "provider details" }),
+    "Too many login attempts. Wait a few minutes and try again.",
+  );
+  assert.equal(
+    signupErrorMessage({ code: "over_email_send_rate_limit" }),
+    "Too many signup attempts. Wait a few minutes and try again.",
   );
 });
 

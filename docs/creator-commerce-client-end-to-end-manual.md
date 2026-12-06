@@ -68,7 +68,7 @@ Passwords are not stored in this manual. Use the password provided separately by
 
 | Role | Email | Confirmed capability | Use |
 |---|---|---|---|
-| Commerce Admin | `admin@gmail.com` | Admin review access | Applications, products, test payments, KYC test states, and returns |
+| Commerce Admin | Separately provisioned account | Admin review access | Applications, products, test payments, KYC test states, and returns |
 | Seller and Creator | `naveen.qa24@gmail.com` | Approved Seller, Creator, and Professional | Products, media, promotion, commissions, and fulfilment |
 | Normal Buyer | `yogesh.qa24@gmail.com` | Normal buyer; KYC was exercised through Admin test controls | Referral, cart, checkout, evidence, and returns |
 
@@ -141,7 +141,7 @@ Why it locks: the Admin must review the same evidence and answers that were subm
 ## 6 Admin Seller Approval
 
 1. Sign out from the applicant account.
-2. Sign in as `admin@gmail.com` using the separately provided password.
+2. Sign in with the separately provisioned Commerce Admin account.
 3. Open **Wallet** → **Open profile** → **Creator Commerce**.
 4. Click **Admin review**.
 5. Confirm the page title is **Commerce admin**.

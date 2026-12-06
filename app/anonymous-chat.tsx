@@ -1,5 +1,5 @@
-import AnonymousChatScreen from "../src/features/discover/AnonymousChatScreen";
+import { ProductionFeatureUnavailable } from "../src/features/discover/ProductionFeatureUnavailable";
 
 export default function AnonymousChatPage() {
-  return <AnonymousChatScreen />;
+  return <ProductionFeatureUnavailable title="Anonymous Chat" />;
 }

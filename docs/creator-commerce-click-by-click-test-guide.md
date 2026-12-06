@@ -88,10 +88,10 @@ ROLE:
 ADMIN
 ```
 
-EMAIL:
+ACCOUNT:
 
 ```text
-admin@gmail.com
+Use the separately provisioned Commerce Admin account.
 ```
 
 CURRENT STATUS:

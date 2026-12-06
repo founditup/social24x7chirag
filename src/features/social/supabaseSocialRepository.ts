@@ -282,6 +282,24 @@ export function createSupabaseSocialRepository({
       };
     },
 
+    async deletePost(postId) {
+      const { error } = await client
+        .from('posts')
+        .delete()
+        .eq('id', postId)
+        .eq('author_id', user.id);
+      if (error) throw error;
+    },
+
+    async deleteStory(storyId) {
+      const { error } = await client
+        .from('stories')
+        .delete()
+        .eq('id', storyId)
+        .eq('author_id', user.id);
+      if (error) throw error;
+    },
+
     async setPostLike(postId, liked) {
       const mutation = liked
         ? client.from('post_likes').upsert({ post_id: postId, user_id: user.id })

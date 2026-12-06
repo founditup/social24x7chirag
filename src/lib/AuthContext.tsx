@@ -26,7 +26,6 @@ type AuthContextValue = {
   configured: boolean;
   signIn: (input: {
     email: string;
-    phone: string;
     password: string;
   }) => Promise<AuthResponse>;
   signInBusiness: (input: { loginId: string; password: string }) => Promise<AuthResponse>;
@@ -110,31 +109,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn = useCallback(
-    async (input: { email: string; phone: string; password: string }) => {
+    async (input: { email: string; password: string }) => {
       if (!supabase) throw authNotReady;
       const result = await supabase.auth.signInWithPassword({
         email: input.email.trim().toLowerCase(),
         password: input.password,
       });
-      if (result.error || !result.data.session) return result;
-
-      const { data: phoneMatches, error: phoneError } = await supabase.rpc(
-        "verify_my_login_phone",
-        { p_phone: input.phone },
-      );
-      if (phoneError || phoneMatches !== true) {
-        await supabase.auth.signOut();
-        setSession(null);
-        return {
-          data: { user: null, session: null },
-          error: new AuthError(
-            "Invalid login credentials",
-            400,
-            "invalid_credentials",
-          ),
-        };
-      }
-      setSession(result.data.session);
+      if (result.data.session) setSession(result.data.session);
       return result;
     },
     [],

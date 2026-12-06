@@ -25,6 +25,7 @@ type DiscoverItem = {
   background: string;
   href?: Href;
   action?: () => void;
+  productionReady?: boolean;
 };
 
 type DiscoverSection = {
@@ -40,7 +41,7 @@ const sections: DiscoverSection[] = [
     title: "Financial Services",
     items: [
       { label: "Expenses", icon: BadgeDollarSign, color: "#ef4444", background: "#fdecec", href: "/expenses" },
-      { label: "Chit Fund", icon: PiggyBank, color: "#16a34a", background: "#eaf9ef", href: "/chit-fund" },
+      { label: "Chit Fund", icon: PiggyBank, color: "#16a34a", background: "#eaf9ef", href: "/chit-fund", productionReady: false },
       { label: "Bill Split", icon: SplitSquareVertical, color: "#2563eb", background: "#e9f1ff", href: "/bill-split" },
       { label: "Q&A\nCommunity", icon: CircleHelp, color: "#9333ea", background: "#f5ebff", href: "/qa-community" },
     ],
@@ -58,16 +59,16 @@ const sections: DiscoverSection[] = [
     title: "Shopping",
     items: [
       { label: "Shopping", icon: ShoppingBag, color: "#9333ea", background: "#f5ebff", href: "/shop" },
-      { label: "Missing\nPerson", icon: Search, color: "#ef4444", background: "#fdecec", href: "/missing-persons" },
+      { label: "Missing\nPerson", icon: Search, color: "#ef4444", background: "#fdecec", href: "/missing-persons", productionReady: false },
       { label: "Charity", icon: HeartHandshake, color: "#ec4899", background: "#ffeef6", href: "/charity" },
-      { label: "Anonymous\nChat", icon: MessageCircle, color: "#16a34a", background: "#ebfaef", href: "/anonymous-chat" },
+      { label: "Anonymous\nChat", icon: MessageCircle, color: "#16a34a", background: "#ebfaef", href: "/anonymous-chat", productionReady: false },
     ],
   },
   {
     title: "Entertainment",
     items: [
       { label: "Games", icon: Gamepad2, color: "#2563eb", background: "#eaf1ff", href: "/games" },
-      { label: "Ladder\nShuffle", icon: Shuffle, color: "#f97316", background: "#fff1e8", action: () => comingSoon("Ladder Shuffle") },
+      { label: "Ladder\nShuffle", icon: Shuffle, color: "#f97316", background: "#fff1e8", action: () => comingSoon("Ladder Shuffle"), productionReady: false },
     ],
   },
 ];
@@ -83,7 +84,10 @@ export default function DiscoverScreen() {
           </Pressable>
         </View>
 
-        {sections.map((section) => (
+        {sections.map((section) => ({
+          ...section,
+          items: section.items.filter((item) => item.productionReady !== false),
+        })).filter((section) => section.items.length > 0).map((section) => (
           <View key={section.title} style={styles.section}>
             <Text style={styles.sectionTitle}>{section.title}</Text>
             <View style={styles.grid}>
@@ -132,7 +136,7 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 36,
     width: "100%",
-    maxWidth: 560,
+    maxWidth: 960,
     alignSelf: "center",
   },
   header: {

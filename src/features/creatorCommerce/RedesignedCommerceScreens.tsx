@@ -37,6 +37,7 @@ import {
 } from 'lucide-react-native';
 import { useAuth } from '../../lib/AuthContext';
 import { supabase } from '../../lib/supabase';
+import { normalizeIndiaStateCode } from '../commerce/indiaStateCodes';
 import { useCommerceAccess } from './CommerceAccessContext';
 import {
   getMyCommerceVerificationProfile,
@@ -324,6 +325,7 @@ export function SellerOnboardingScreen() {
     if (current === 1) {
       const required = [legalName, businessName, storefrontName, registeredState, city, phone, email, sellerType === 'gst' ? gstin : panNumber, sellerType === 'non_gst' ? localSellerId : 'ok'];
       if (required.some((value) => !value.trim()) || (sellerType === 'non_gst' && !declarationAccepted)) return 'Complete the business and compliance information.';
+      if (!normalizeIndiaStateCode(registeredState)) return 'Enter a valid two-letter Indian state code, such as KA or TN.';
     }
     if (current === 2 && ([addressLine, pickupAddress, returnAddress, postalCode].some((value) => !value.trim()) || !documentPath || !exteriorPath || !interiorPath || !location)) return 'Add addresses, PIN code, location, and all three business evidence items.';
     if (current === 3 && [bankHolder, bankAccount, ifsc].some((value) => !value.trim())) return 'Add the payout bank information for manual verification.';
@@ -418,7 +420,7 @@ export function SellerOnboardingScreen() {
           <Field label="Legal identity / business name" value={legalName} onChangeText={setLegalName} />
           <Field label="Store name" value={storefrontName} onChangeText={setStorefrontName} />
           <Field label="Trade / business name" value={businessName} onChangeText={setBusinessName} />
-          <Field label="Registered or home state" value={registeredState} onChangeText={(value) => setRegisteredState(value.toUpperCase())} autoCapitalize="characters" />
+          <Field label="Registered or home state code" value={registeredState} onChangeText={(value) => setRegisteredState(value.toUpperCase())} autoCapitalize="characters" maxLength={2} placeholder="KA" />
           <Field label="City" value={city} onChangeText={setCity} />
           <Field label="Phone" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
           <Field label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />

@@ -71,6 +71,25 @@ export function createAsyncStorageSocialRepository(viewer: SocialUser): SocialRe
       };
       await write({ ...state, stories: [story, ...state.stories] }); return story;
     },
+    async deletePost(postId) {
+      const state = await read();
+      await write({
+        ...state,
+        posts: state.posts.filter(
+          (post) => post.id !== postId || post.author.id !== viewer.id,
+        ),
+        comments: state.comments.filter((comment) => comment.postId !== postId),
+      });
+    },
+    async deleteStory(storyId) {
+      const state = await read();
+      await write({
+        ...state,
+        stories: state.stories.filter(
+          (story) => story.id !== storyId || story.author.id !== viewer.id,
+        ),
+      });
+    },
     async setPostLike(postId, liked) {
       const state = await read();
       let count = 0;

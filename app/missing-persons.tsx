@@ -1,5 +1,5 @@
-import MissingPersonsScreen from "../src/features/discover/MissingPersonsScreen";
+import { ProductionFeatureUnavailable } from "../src/features/discover/ProductionFeatureUnavailable";
 
 export default function MissingPersonsPage() {
-  return <MissingPersonsScreen />;
+  return <ProductionFeatureUnavailable title="Missing Person" />;
 }

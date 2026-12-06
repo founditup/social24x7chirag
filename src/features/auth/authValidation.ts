@@ -35,7 +35,6 @@ export function normalizePhone(value: string) {
 
 export function validateLogin(input: {
   email: string;
-  phone: string;
   password: string;
 }): AuthValidationResult {
   const errors: AuthFieldErrors = {};
@@ -45,11 +44,6 @@ export function validateLogin(input: {
     errors.email = "Enter your email address.";
   } else if (!emailPattern.test(email)) {
     errors.email = "Enter a valid email address.";
-  }
-
-  const phone = normalizePhone(input.phone);
-  if (!phone || !e164Pattern.test(phone)) {
-    errors.phone = "Enter a valid phone number.";
   }
 
   if (!input.password) {
@@ -136,14 +130,15 @@ export function loginErrorMessage(error: AuthErrorLike | null | undefined) {
     text.includes("invalid_credentials") ||
     text.includes("invalid login credentials")
   ) {
-    return "Incorrect email, phone number or password.";
+    return "Incorrect email or password.";
   }
   if (
     error?.status === 429 ||
+    text.includes("over_email_send_rate_limit") ||
     text.includes("rate limit") ||
     text.includes("too many")
   ) {
-    return "Too many login attempts. Wait a moment and try again.";
+    return "Too many login attempts. Wait a few minutes and try again.";
   }
   if (
     text.includes("failed to fetch") ||
@@ -172,10 +167,11 @@ export function signupErrorMessage(error: AuthErrorLike | null | undefined) {
   }
   if (
     error?.status === 429 ||
+    text.includes("over_email_send_rate_limit") ||
     text.includes("rate limit") ||
     text.includes("too many")
   ) {
-    return "Too many signup attempts. Wait a moment and try again.";
+    return "Too many signup attempts. Wait a few minutes and try again.";
   }
   if (
     text.includes("failed to fetch") ||

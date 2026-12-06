@@ -12,8 +12,9 @@ export default function AssistantLauncher() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const chatRoute = pathname === "/chats" || pathname.startsWith("/business-chat/");
+  const transactionalRoute = pathname === "/cart" || pathname.startsWith("/checkout");
   const compact = width < 769;
-  if (!session?.user || pathname === "/assistant" || pathname.startsWith("/login") || pathname.startsWith("/signup")) {
+  if (!session?.user || transactionalRoute || pathname === "/assistant" || pathname.startsWith("/login") || pathname.startsWith("/signup")) {
     return null;
   }
   return (

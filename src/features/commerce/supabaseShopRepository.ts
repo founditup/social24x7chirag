@@ -106,11 +106,13 @@ type SellerApplicationRow = {
 
 type OrderRow = {
   id: string;
+  public_order_number: string;
   customer_id: string;
   status: SellerOrderStatus;
   total_minor: number;
   payment_status: string | null;
   created_at: string;
+  delivery_address_snapshot: Record<string, unknown> | null;
   profiles:
     | { display_name: string | null; username: string | null }
     | { display_name: string | null; username: string | null }[]
@@ -685,7 +687,7 @@ export function createSupabaseShopRepository({
       const { data, error } = await client
         .from("orders")
         .select(
-          "id,customer_id,status,total_minor,payment_status,created_at,profiles!orders_customer_id_fkey(display_name,username),order_fulfillments(carrier,tracking_number,package_reference,customer_note,updated_at),order_events(status,created_at)",
+          "id,public_order_number,customer_id,status,total_minor,payment_status,created_at,delivery_address_snapshot,profiles!orders_customer_id_fkey(display_name,username),order_fulfillments(carrier,tracking_number,package_reference,customer_note,updated_at),order_events(status,created_at)",
         )
         .eq("storefront_id", storefront.id)
         .order("created_at", { ascending: false })
@@ -695,11 +697,16 @@ export function createSupabaseShopRepository({
       return ((data as OrderRow[] | null) ?? []).map((row) => {
         const profile = firstRelation(row.profiles);
         const fulfillment = firstRelation(row.order_fulfillments);
+        const address = row.delivery_address_snapshot ?? {};
+        const addressText = (key: string) => typeof address[key] === "string" ? String(address[key]).trim() : "";
+        const recipientName = addressText("recipient_name");
+        const addressLine1 = addressText("address_line1");
         const dispatchEvent = (Array.isArray(row.order_events) ? row.order_events : row.order_events ? [row.order_events] : [])
           .filter((event) => event.status === "shipped")
           .sort((left, right) => left.created_at.localeCompare(right.created_at))[0];
         return {
           id: row.id,
+          publicOrderNumber: row.public_order_number,
           customerId: row.customer_id,
           customerName: profile?.display_name?.trim() || profile?.username || "Customer",
           customerUsername: profile?.username || row.customer_id.slice(0, 8),
@@ -708,6 +715,17 @@ export function createSupabaseShopRepository({
           totalPaise: row.total_minor,
           paymentStatus: row.payment_status || "Payment pending",
           status: row.status,
+          deliveryAddress: recipientName && addressLine1
+            ? {
+                recipientName,
+                phone: addressText("phone"),
+                addressLine1,
+                addressLine2: addressText("address_line2"),
+                city: addressText("city"),
+                stateCode: addressText("state_code"),
+                postalCode: addressText("postal_code"),
+              }
+            : null,
           fulfillment: fulfillment
             ? {
                 carrier: fulfillment.carrier ?? "",

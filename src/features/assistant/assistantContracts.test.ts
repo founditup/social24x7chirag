@@ -142,6 +142,9 @@ test("global launcher and contextual Personal Chat Ask AI use the existing route
   assert.match(assistant, /Edit scheduled date and time/);
   assert.match(assistant, /editedSendAt/);
   assert.match(launcher, /chatRoute/);
+  assert.match(launcher, /transactionalRoute/);
+  assert.match(launcher, /pathname === "\/cart"/);
+  assert.match(launcher, /pathname\.startsWith\("\/checkout"\)/);
   assert.match(launcher, /width < 769/);
   assert.match(launcher, /pathname === "\/assistant"/);
   assert.match(assistantRoute, /router\.canGoBack\(\) \? router\.back\(\) : router\.replace\("\/chats"\)/);

@@ -43,3 +43,23 @@ test("Social Profile is a root-stack detail route with history-based back naviga
   assert.match(profileScreen, /accessibilityLabel="Back"/);
   assert.match(profileScreen, /router\.back\(\)/);
 });
+
+test("story and post media stay local until the user explicitly shares", () => {
+  const socialScreen = readFileSync("src/features/social/SocialScreen.tsx", "utf8");
+  assert.match(socialScreen, /setStoryMediaDraft\(file\)/);
+  assert.match(socialScreen, /uploaded = await uploadMedia\(storyMediaDraft, "story"\)/);
+  assert.match(socialScreen, /accessibilityLabel="Share media story"/);
+  assert.match(socialScreen, /setPicked\(\{ uri: file\.uri, file, mediaType: file\.mediaType \}\)/);
+  assert.match(socialScreen, /uploaded = await uploadMedia\(picked\.file, "post"\)/);
+});
+
+test("owners have deletion controls and highlight creation is owner-only", () => {
+  const socialScreen = readFileSync("src/features/social/SocialScreen.tsx", "utf8");
+  const profileScreen = readFileSync("src/features/social/SocialProfileScreen.tsx", "utf8");
+  const repository = readFileSync("src/features/social/supabaseSocialRepository.ts", "utf8");
+  assert.match(socialScreen, /accessibilityLabel="Post options"/);
+  assert.match(socialScreen, /accessibilityLabel="Story options"/);
+  assert.match(repository, /async deletePost\(postId\)/);
+  assert.match(repository, /\.eq\('author_id', user\.id\)/);
+  assert.match(profileScreen, /isOwnProfile \? <HighlightBubble label="New" \/> : null/);
+});

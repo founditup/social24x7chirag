@@ -157,6 +157,7 @@ export type SellerOrderStatus =
 
 export type SellerOrder = {
   id: string;
+  publicOrderNumber: string;
   customerId: string;
   customerName: string;
   customerUsername: string;
@@ -165,6 +166,15 @@ export type SellerOrder = {
   totalPaise: number;
   paymentStatus: string;
   status: SellerOrderStatus;
+  deliveryAddress: {
+    recipientName: string;
+    phone: string;
+    addressLine1: string;
+    addressLine2: string;
+    city: string;
+    stateCode: string;
+    postalCode: string;
+  } | null;
   fulfillment?: {
     carrier: string;
     trackingNumber: string;

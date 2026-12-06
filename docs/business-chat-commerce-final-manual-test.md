@@ -134,7 +134,7 @@ Use the separately provided test passwords. Do not paste passwords into screensh
 
 ## 14. Product media moderation boundary
 
-**LOGIN AS:** `naveen.qa24@gmail.com`, then `admin@gmail.com`, then `yogesh.qa24@gmail.com`.
+**LOGIN AS:** `naveen.qa24@gmail.com`, then the separately provisioned Commerce Admin account, then `yogesh.qa24@gmail.com`.
 
 **OPEN:** Seller tools → draft product media; Admin review; approved public storefront.
 

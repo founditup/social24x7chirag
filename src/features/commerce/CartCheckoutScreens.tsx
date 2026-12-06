@@ -10,7 +10,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { ArrowLeft, Banknote, CheckCircle2, CreditCard, MapPin, ShieldCheck, ShoppingBag, Truck } from "lucide-react-native";
+import { ArrowLeft, Banknote, CheckCircle2, MapPin, ShieldCheck, ShoppingBag, Truck } from "lucide-react-native";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CartLine, ShopProduct, ShopRepository } from "./shopRepository";
 import { formatInr } from "./shopRepository";
@@ -159,7 +159,8 @@ export function CartScreen({ repository, client, onBack, onContinue }: CartProps
             <SummaryRow label="Subtotal" value={formatInr(subtotal)} />
             <SummaryRow label="Shipping" value="Free" valueColor={green} />
             <View style={styles.divider} />
-            <SummaryRow label="Total before platform fee" value={formatInr(subtotal)} strong />
+            <SummaryRow label="Platform fee" value={formatInr(platformFeeMinor)} />
+            <SummaryRow label="Total" value={formatInr(subtotal + platformFeeMinor)} strong />
           </View>
         ) : null}
       </ScrollView>
@@ -185,7 +186,7 @@ export function CheckoutScreen({ repository, client, onBack, onSuccess }: Checko
   const [submitting, setSubmitting] = useState(false);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [products, setProducts] = useState<ShopProduct[]>([]);
-  const [paymentMethod, setPaymentMethod] = useState<"cod" | "external">("external");
+  const [paymentMethod, setPaymentMethod] = useState<"cod" | "external">("cod");
   const [recipientName, setRecipientName] = useState("");
   const [phone, setPhone] = useState("");
   const [addressLine1, setAddressLine1] = useState("");
@@ -257,7 +258,7 @@ export function CheckoutScreen({ repository, client, onBack, onSuccess }: Checko
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "Please try again.";
       if (paymentMethod === "cod" && /kyc|verification|verified buyer/i.test(message)) {
-        setErrorMessage("Cash on delivery requires verified Buyer KYC. Complete Buyer KYC in Earn & Sell, or choose Online Payment / UPI (Demo).");
+        setErrorMessage("Cash on delivery requires verified Buyer KYC. Complete Buyer KYC in Earn & Sell before placing this order.");
       } else {
         setErrorMessage(message);
       }
@@ -285,15 +286,15 @@ export function CheckoutScreen({ repository, client, onBack, onSuccess }: Checko
           <Field label="Address" value={addressLine1} onChangeText={setAddressLine1} />
           <View style={styles.fieldRow}>
             <View style={styles.grow}><Field label="City" value={city} onChangeText={setCity} /></View>
-            <View style={styles.smallField}><Field label="State" value={stateCode} onChangeText={setStateCode} autoCapitalize="characters" /></View>
+            <View style={styles.smallField}><Field label="State code" value={stateCode} onChangeText={(value) => setStateCode(value.toUpperCase())} autoCapitalize="characters" maxLength={2} placeholder="KA" /></View>
           </View>
           <Field label="Postal code" value={postalCode} onChangeText={setPostalCode} keyboardType="number-pad" />
         </View>
 
         <View style={styles.sectionCard}>
-          <View style={styles.sectionHeading}><CreditCard size={20} color={green} /><Text style={styles.sectionTitle}>Payment method</Text></View>
-          <PaymentOption selected={paymentMethod === "external"} title="Online Payment / UPI (Demo)" subtitle="Demo checkout only. No real payment provider or monetary charge is used." icon={<CreditCard size={20} color={green} />} onPress={() => { setPaymentMethod("external"); setErrorMessage(null); }} />
+          <View style={styles.sectionHeading}><Banknote size={20} color={green} /><Text style={styles.sectionTitle}>Payment method</Text></View>
           <PaymentOption selected={paymentMethod === "cod"} title="Cash on delivery" subtitle="Available after Buyer KYC verification. Pay when the shipment arrives." icon={<Banknote size={20} color={green} />} onPress={() => { setPaymentMethod("cod"); setErrorMessage(null); }} />
+          <Text style={styles.paymentSubtitle}>Online payment will appear here after a verified payment provider is connected.</Text>
         </View>
 
         <View style={styles.sectionCard}>
@@ -309,12 +310,12 @@ export function CheckoutScreen({ repository, client, onBack, onSuccess }: Checko
           <SummaryRow label="Total" value={formatInr(total)} strong />
         </View>
 
-        <View style={styles.secureNote}><ShieldCheck size={19} color={green} /><Text style={styles.secureText}>Your delivery details are protected by Supabase row-level security.</Text></View>
+        <View style={styles.secureNote}><ShieldCheck size={19} color={green} /><Text style={styles.secureText}>Your delivery details are shared only with the seller fulfilling this order.</Text></View>
       </ScrollView>
       <View style={styles.bottomBar}>
         <View><Text style={styles.payLabel}>TOTAL</Text><Text style={styles.payTotal}>{formatInr(total)}</Text></View>
         <Pressable accessibilityRole="button" disabled={submitting || !cart.length} onPress={() => void placeOrder()} style={[styles.primaryButton, styles.payButton, (submitting || !cart.length) && styles.disabledButton]}>
-          {submitting ? <ActivityIndicator color="#ffffff" /> : <Text style={styles.primaryButtonText}>{paymentMethod === "cod" ? "Place COD Order" : "Place Demo Online Order"}</Text>}
+          {submitting ? <ActivityIndicator color="#ffffff" /> : <Text style={styles.primaryButtonText}>Place COD Order</Text>}
         </Pressable>
       </View>
     </View>
@@ -326,7 +327,7 @@ export function CheckoutSuccessScreen({ paymentMethod, totalMinor, reference, on
     <View style={styles.successScreen}>
       <View style={styles.successIcon}><CheckCircle2 size={44} color={green} /></View>
       <Text style={styles.successTitle}>Order placed</Text>
-      <Text style={styles.successText}>{paymentMethod === "cod" ? "The seller can now confirm and fulfil your COD order." : "Demo online payment recorded. No real charge was made, and the seller can now confirm and fulfil the order."}</Text>
+      <Text style={styles.successText}>{paymentMethod === "cod" ? "The seller can now confirm and fulfil your COD order." : "Your order has been placed and will appear in order updates."}</Text>
       <View style={styles.successCard}>
         <SummaryRow label="Amount" value={formatInr(totalMinor)} strong />
         <SummaryRow label="Reference" value={`#${reference.slice(0, 8)}`} />

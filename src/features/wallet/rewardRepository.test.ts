@@ -70,10 +70,11 @@ test("reward history resolves transfer counterparties from the immutable ledger"
   assert.match(migration, /where l\.user_id = \(select auth\.uid\(\)\)/i);
 });
 
-test("Wallet removes only the obsolete confirmed-ledger caption", () => {
+test("Wallet presents reward points without mining or cryptocurrency language", () => {
   const wallet = readFileSync(new URL("./WalletScreen.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(wallet, /Confirmed ledger balance/);
   assert.match(wallet, /TOTAL BALANCE/);
-  assert.match(wallet, /MINED COINS/);
+  assert.match(wallet, /EARNED REWARDS/);
+  assert.doesNotMatch(wallet, /Start Mining|Referral mining|personally mined|Mining and transfers/i);
   assert.match(wallet, /confirmedBalanceMicrounits/);
 });

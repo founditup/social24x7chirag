@@ -1662,7 +1662,7 @@ export function SellerStudioScreen({
                   <Pressable key={order.id} onPress={() => setSelectedOrder(order)} style={styles.mobileOrderCard}>
                     <View style={styles.mobileOrderHeader}>
                       <View style={styles.mobileOrderIdentity}>
-                        <Text selectable style={styles.mobileOrderId}>#{order.id.toUpperCase()}</Text>
+                        <Text selectable style={styles.mobileOrderId}>{order.publicOrderNumber}</Text>
                         <Text style={styles.tableSecondary}>{formatDate(order.createdAt)}</Text>
                       </View>
                       <Text style={styles.mobileOrderTotal}>₹{(order.totalPaise / 100).toFixed(2)}</Text>
@@ -1695,7 +1695,7 @@ export function SellerStudioScreen({
                 {filteredOrders.length ? filteredOrders.map((order) => (
                   <Pressable key={order.id} onPress={() => setSelectedOrder(order)} style={styles.orderRow}>
                     <View style={{ flex: 1.2 }}>
-                      <Text style={styles.tablePrimary}>#{order.id.slice(0, 8).toUpperCase()}</Text>
+                      <Text style={styles.tablePrimary}>{order.publicOrderNumber}</Text>
                       <Text style={styles.tableSecondary}>{formatDate(order.createdAt)}</Text>
                     </View>
                     <View style={{ flex: 1.25 }}>
@@ -2222,11 +2222,24 @@ function FulfillmentModal({
           <View style={styles.modalHeading}>
             <View>
               <Text style={styles.modalEyebrow}>FULFILMENT DESK</Text>
-              <Text style={styles.modalTitle}>Order #{order?.id.slice(0, 8).toUpperCase()}</Text>
+              <Text style={styles.modalTitle}>Order {order?.publicOrderNumber}</Text>
               <Text style={styles.modalCopy}>Update packing, carrier, and tracking information for {order?.customerName ?? "the customer"}.</Text>
             </View>
             <Pressable onPress={onClose} style={styles.modalClose}><Text style={styles.modalCloseText}>×</Text></Pressable>
           </View>
+          {order?.deliveryAddress ? (
+            <View style={styles.orderDeliveryCard}>
+              <Text style={styles.modalEyebrow}>DELIVER TO</Text>
+              <Text style={styles.orderDeliveryName}>{order.deliveryAddress.recipientName}</Text>
+              <Text selectable style={styles.modalCopy}>
+                {order.deliveryAddress.addressLine1}{order.deliveryAddress.addressLine2 ? `, ${order.deliveryAddress.addressLine2}` : ""}{"\n"}
+                {order.deliveryAddress.city}, {order.deliveryAddress.stateCode} {order.deliveryAddress.postalCode}{"\n"}
+                {order.deliveryAddress.phone}
+              </Text>
+            </View>
+          ) : (
+            <Text style={styles.filterNote}>Delivery address is unavailable for this historical order.</Text>
+          )}
           <View style={styles.statusSelector}>
             {(["confirmed", "processing", "shipped", "out_for_delivery", "delivered"] as SellerOrderStatus[]).map((value) => (
               <Pressable key={value} onPress={() => setStatus(value)} style={[styles.statusOption, status === value && styles.statusOptionActive]}>
@@ -3257,6 +3270,8 @@ const styles = StyleSheet.create({
   modalEyebrow: { color: greenDeep, fontSize: 10, fontWeight: "900", letterSpacing: 1 },
   modalTitle: { marginTop: 7, color: ink, fontSize: 20, fontWeight: "800" },
   modalCopy: { marginTop: 5, color: muted, fontSize: 12, lineHeight: 18, maxWidth: 450 },
+  orderDeliveryCard: { marginTop: 16, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: line, backgroundColor: "#f7faf8" },
+  orderDeliveryName: { marginTop: 5, color: ink, fontSize: 15, fontWeight: "800" },
   modalClose: { width: 32, height: 32, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: "#f4f6f5" },
   modalCloseText: { color: ink, fontSize: 26, lineHeight: 28, fontWeight: "400" },
   statusSelector: { marginTop: 18, flexDirection: "row", flexWrap: "wrap", gap: 7 },

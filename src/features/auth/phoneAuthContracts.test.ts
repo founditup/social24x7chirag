@@ -5,23 +5,19 @@ import test from "node:test";
 const read = (path: string) =>
   readFileSync(new URL(path, import.meta.url), "utf8");
 
-test("login requires email, phone, and password and verifies phone after Auth", () => {
+test("personal login uses email and password without a post-auth phone gate", () => {
   const login = read("../../../app/(auth)/login.tsx");
   const validation = read("./authValidation.ts");
   const context = read("../../lib/AuthContext.tsx");
 
-  assert.match(login, /icon=\{Smartphone\}[\s\S]*?label="Phone number"/);
-  assert.match(login, /validateLogin\(\{ email, phone, password \}\)/);
+  assert.doesNotMatch(login, /label="Phone number"/);
+  assert.match(login, /validateLogin\(\{ email, password \}\)/);
   assert.match(
     context,
     /signInWithPassword\(\{\s*email: input\.email[\s\S]*?password: input\.password/,
   );
-  assert.match(context, /rpc\(\s*"verify_my_login_phone"/);
-  assert.match(
-    context,
-    /if \(phoneError \|\| phoneMatches !== true\)[\s\S]*?auth\.signOut/,
-  );
-  assert.match(validation, /Incorrect email, phone number or password\./);
+  assert.doesNotMatch(context, /rpc\(\s*"verify_my_login_phone"/);
+  assert.match(validation, /Incorrect email or password\./);
   assert.doesNotMatch(validation, /belongs to an account|account exists/i);
 });
 

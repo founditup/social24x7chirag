@@ -417,7 +417,7 @@ export function SocialProfileScreen({
 
         <Text style={styles.sectionTitle}>Highlights</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.highlights}>
-          <HighlightBubble label="New" />
+          {isOwnProfile ? <HighlightBubble label="New" /> : null}
           {stories.slice(0, 4).map((story) => (
             <HighlightBubble
               key={story.id}
