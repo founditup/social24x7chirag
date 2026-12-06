@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <title>Social24x7 — Expo Publishing Guide</title>
+  <meta name="description" content="A screenshot-level guide to publishing Social24x7 with Expo EAS for Android, iOS, updates, and PWA.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#guide">Skip to publishing guide</a>
+  <header class="topbar">
+    <a class="brand" href="#top"><span class="brand-mark">24·7</span><span><strong>Social24x7</strong><small>Expo publishing guide</small></span></a>
+    <nav aria-label="Guide sections"><a href="#choose">Choose output</a><a href="#guide">Steps</a><a href="#release-checklist">Checklist</a></nav>
+    <button class="button dark" id="print-guide" type="button">Print / Save PDF</button>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">React Native · Expo SDK 57 · Project-specific guide</p>
+        <h1>Publish Social24x7,<br>screen by screen.</h1>
+        <p class="lede">Follow the exact path for a client-test APK, Google Play AAB, iOS TestFlight build, over-the-air update, or installable web/PWA release.</p>
+        <div class="hero-actions"><a class="button dark" href="#choose">Choose your release</a><a class="button" href="../evidence-report/index.html">Open evidence report</a></div>
+      </div>
+      <aside class="project-card">
+        <p class="eyebrow">Detected project configuration</p>
+        <dl>
+          <div><dt>Expo slug</dt><dd>social-24x7</dd></div>
+          <div><dt>Expo owner</dt><dd>chiragsocial247s-team</dd></div>
+          <div><dt>Android ID</dt><dd>com.social24x7.app</dd></div>
+          <div><dt>iOS ID</dt><dd>com.social24x7.app</dd></div>
+          <div><dt>Runtime</dt><dd>App version policy</dd></div>
+          <div><dt>Preview artifact</dt><dd>APK</dd></div>
+        </dl>
+      </aside>
+    </section>
+
+    <section class="warning">
+      <span>Release gate 01</span>
+      <div><h2>Separate staging before broad client testing</h2><p>The current <code>preview</code> profile targets the same Supabase project URL used by the application. Create a dedicated staging Supabase project and replace preview environment values before sharing the APK with a wider test group.</p></div>
+    </section>
+
+    <section class="section" id="choose">
+      <header class="section-head"><div><p class="eyebrow">Choose the output</p><h2>What do you want to publish?</h2></div><p>Use the selector to show only the steps for one release track. “Full guide” restores every step.</p></header>
+      <div class="track-picker" role="group" aria-label="Choose publishing track">
+        <button class="track active" type="button" data-track="all"><b>Full guide</b><span>Every platform</span></button>
+        <button class="track" type="button" data-track="android"><b>Android APK/AAB</b><span>Client test or Play Store</span></button>
+        <button class="track" type="button" data-track="ios"><b>iOS/TestFlight</b><span>Apple distribution</span></button>
+        <button class="track" type="button" data-track="update"><b>EAS Update</b><span>JavaScript and assets</span></button>
+        <button class="track" type="button" data-track="web"><b>Web/PWA</b><span>Browser install</span></button>
+      </div>
+      <div class="output-grid">
+        <article><span>.apk</span><h3>Android client testing</h3><p>Installs directly on a device. This repository’s <code>preview</code> profile already creates it.</p></article>
+        <article><span>.aab</span><h3>Google Play release</h3><p>Store-optimized Android bundle. Build it with the <code>production</code> profile.</p></article>
+        <article><span>.ipa</span><h3>TestFlight / App Store</h3><p>Signed iOS archive. Requires Apple Developer and App Store Connect access.</p></article>
+        <article><span>OTA</span><h3>Expo Update</h3><p>Ships compatible JavaScript and asset changes to an already-installed build.</p></article>
+        <article><span>PWA</span><h3>Installable web app</h3><p>Exports the browser bundle, manifest, service worker, and icons to <code>dist/</code>.</p></article>
+      </div>
+    </section>
+
+    <section class="section guide-section" id="guide">
+      <header class="section-head"><div><p class="eyebrow">Publishing walkthrough</p><h2>Annotated release screens</h2></div><p>Complete each checkbox in order. Progress is stored only in this browser.</p></header>
+
+      <article class="publish-step" data-tracks="all android ios update web">
+        <div class="step-meta"><span>01</span><label><input type="checkbox" data-progress="preflight"> Complete</label></div>
+        <div class="step-body">
+          <div class="step-copy"><p class="eyebrow">All tracks</p><h3>Open the repository and run preflight checks</h3><p>Start from a clean, committed worktree. Native builds are reproducible only when the exact source and configuration are known.</p><ul><li>Use the Social24x7 repository root.</li><li>Confirm TypeScript and Expo SDK compatibility.</li><li>Do not continue if secrets appear in Git.</li></ul></div>
+          <div class="screen terminal"><div class="screen-bar"><i></i><i></i><i></i><b>Terminal — preflight</b></div><pre><span class="prompt">$</span> cd vamshi-superapp-drchirag-social24X7-draft-1-main
+<span class="prompt">$</span> git status --short
+<span class="prompt">$</span> npx expo-doctor
+<span class="success">21/21 checks passed. No issues detected!</span>
+<span class="prompt">$</span> npx tsc --noEmit
+<span class="success">✓ TypeScript completed</span></pre><button class="copy" type="button" data-copy="git status --short\nnpx expo-doctor\nnpx tsc --noEmit">Copy commands</button><span class="pin p1">1</span><span class="pin p2">2</span></div>
+          <div class="annotations"><p><b>1</b> A blank Git status means there are no accidental local changes.</p><p><b>2</b> Continue only when Expo Doctor and TypeScript both pass.</p></div>
+        </div>
+      </article>
+
+      <article class="publish-step" data-tracks="all android ios update">
+        <div class="step-meta"><span>02</span><label><input type="checkbox" data-progress="login"> Complete</label></div>
+        <div class="step-body">
+          <div class="step-copy"><p class="eyebrow">Expo account</p><h3>Sign in and verify the correct Expo owner</h3><p>Use the team account that owns project ID <code>76bae438-edc1-480d-8bf3-40784cf21043</code>. Never paste an Expo access token into screenshots, source files, or chat.</p></div>
+          <div class="screen terminal"><div class="screen-bar"><i></i><i></i><i></i><b>Terminal — Expo identity</b></div><pre><span class="prompt">$</span> npx eas-cli@latest login
+Log in to EAS with email or username
+✔ Email or username … <span class="redacted">REDACTED</span>
+✔ Password … <span class="redacted">REDACTED</span>
+
+<span class="prompt">$</span> npx eas-cli@latest whoami
+chiragsocial247s-team</pre><button class="copy" type="button" data-copy="npx eas-cli@latest login\nnpx eas-cli@latest whoami">Copy commands</button><span class="pin p3">1</span></div>
+          <div class="annotations"><p><b>1</b> Stop if <code>whoami</code> does not show an account with access to the configured Expo project.</p></div>
+        </div>
+      </article>
+
+      <article class="publish-step" data-tracks="all android ios update">
+        <div class="step-meta"><span>03</span><label><input type="checkbox" data-progress="environment"> Complete</label></div>
+        <div class="step-body">
+          <div class="step-copy"><p class="eyebrow">Environment separation</p><h3>Configure Preview and Production environments</h3><p>Expo SDK 55+ update commands require an explicit EAS environment. Store public client values in the matching Expo environment, and keep server secrets out of <code>EXPO_PUBLIC_*</code>.</p><ul><li><b>Preview:</b> staging Supabase only.</li><li><b>Production:</b> production Supabase only.</li><li>Never expose <code>service_role</code> or payment-provider secrets.</li></ul></div>
+          <div class="screen dashboard"><div class="browser-bar"><span>expo.dev</span><b>Environment variables</b></div><div class="dash-layout"><aside>Project<br><strong>social-24x7</strong><hr>Development<br><b>Preview</b><br>Production</aside><section><h4>Preview environment</h4><div class="env-row"><span>EXPO_PUBLIC_SUPABASE_URL</span><b>••••••staging.supabase.co</b></div><div class="env-row"><span>EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY</span><b>••••••••••••</b></div><button>Save</button></section></div><span class="pin p4">1</span><span class="pin p5">2</span></div>
+          <div class="annotations"><p><b>1</b> Select <em>Preview</em>, not Production, for the test APK.</p><p><b>2</b> Confirm the URL is a staging project before saving.</p></div>
+        </div>
+      </article>
+
+      <article class="publish-step" data-tracks="all android">
+        <div class="step-meta"><span>04</span><label><input type="checkbox" data-progress="apk"> Complete</label></div>
+        <div class="step-body">
+          <div class="step-copy"><p class="eyebrow">Android client test</p><h3>Build the installable preview APK</h3><p>The repository already has <code>distribution: internal</code> and <code>android.buildType: apk</code> in the preview profile.</p></div>
+          <div class="screen terminal"><div class="screen-bar"><i></i><i></i><i></i><b>Terminal — Android APK</b></div><pre><span class="prompt">$</span> npx eas-cli@latest build \
+  --platform android \
+  --profile preview
+
+Resolved "preview" environment.
+✔ Using remote Android credentials
+✔ Build queued
+
+Build details: https://expo.dev/…/builds/<span class="redacted">BUILD_ID</span></pre><button class="copy" type="button" data-copy="npx eas-cli@latest build --platform android --profile preview">Copy command</button><span class="pin p1">1</span><span class="pin p6">2</span></div>
+          <div class="annotations"><p><b>1</b> The command must say <code>--profile preview</code> to produce the APK configured in this repository.</p><p><b>2</b> Open the build-details URL only after confirming it belongs to Social24x7.</p></div>
+        </div>
+      </article>
+
+      <article class="publish-step" data-tracks="all android">
+        <div class="step-meta"><span>05</span><label><input type="checkbox" data-progress="apk-install"> Complete</label></div>
+        <div class="step-body">
+          <div class="step-copy"><p class="eyebrow">Android installation</p><h3>Download, install, and share the APK</h3><p>When the EAS build is complete, download the APK from the build page. On a physical Android device, open the link and approve installation from the browser or file manager.</p></div>
+          <div class="screen phone-shot"><div class="phone"><div class="phone-top">9:41 <span>●●●</span></div><div class="download-card"><small>Social 24x7 · Preview</small><h4>Build finished</h4><p>Android APK · Internal distribution</p><button>Install</button><a>Download APK</a></div><div class="android-dialog"><b>Install this app?</b><p>Social 24x7</p><div><button>Cancel</button><button>Install</button></div></div></div><span class="pin p7">1</span><span class="pin p8">2</span></div>
+          <div class="annotations"><p><b>1</b> Verify the artifact is an APK and the application name is Social 24x7.</p><p><b>2</b> Android may require temporary “Install unknown apps” permission for direct testing.</p></div>
+        </div>
+      </article>
+
+      <article class="publish-step" data-tracks="all android">
+        <div class="step-meta"><span>06</span><label><input type="checkbox" data-progress="play"> Complete</label></div>
+        <div class="step-body">
+          <div class="step-copy"><p class="eyebrow">Google Play</p><h3>Build and submit the production AAB</h3><p>The production profile uses the default Android App Bundle format and auto-increments the build version. A Google Play developer account and store listing are required.</p></div>
+          <div class="screen split-screen"><div class="terminal mini"><div class="screen-bar"><i></i><i></i><i></i><b>Build</b></div><pre><span class="prompt">$</span> npx eas-cli@latest build \
+  -p android \
+  --profile production
+
+✔ Android App Bundle (.aab)</pre></div><div class="store"><div class="browser-bar"><span>play.google.com/console</span></div><small>Production release</small><h4>App bundles</h4><div class="upload">social-24x7.aab<br><b>Ready</b></div><button>Review release</button></div><span class="pin p2">1</span><span class="pin p9">2</span></div>
+          <div class="command-pair"><button class="copy" type="button" data-copy="npx eas-cli@latest build --platform android --profile production">Copy build command</button><button class="copy" type="button" data-copy="npx eas-cli@latest submit --platform android --latest">Copy submit command</button></div>
+          <div class="annotations"><p><b>1</b> Production Android should be an AAB, not the preview APK.</p><p><b>2</b> EAS Submit uploads the binary; Google Play Console still controls testing tracks, declarations, review, and rollout.</p></div>
+        </div>
+      </article>
+
+      <article class="publish-step" data-tracks="all ios">
+        <div class="step-meta"><span>07</span><label><input type="checkbox" data-progress="ios"> Complete</label></div>
+        <div class="step-body">
+          <div class="step-copy"><p class="eyebrow">Apple TestFlight</p><h3>Build iOS and submit to App Store Connect</h3><p>An Apple Developer membership, App Store Connect application record, distribution certificate, and provisioning profile are required. EAS can manage signing credentials when authorized.</p></div>
+          <div class="screen split-screen"><div class="terminal mini"><div class="screen-bar"><i></i><i></i><i></i><b>iOS build</b></div><pre><span class="prompt">$</span> npx eas-cli@latest build \
+  -p ios \
+  --profile production
+
+Bundle: com.social24x7.app
+✔ Build finished (.ipa)</pre></div><div class="store"><div class="browser-bar"><span>appstoreconnect.apple.com</span></div><small>Social 24x7</small><h4>TestFlight builds</h4><div class="upload">1.0.0 (1)<br><b>Processing complete</b></div><button>Add testers</button></div><span class="pin p2">1</span><span class="pin p9">2</span></div>
+          <div class="command-pair"><button class="copy" type="button" data-copy="npx eas-cli@latest build --platform ios --profile production">Copy build command</button><button class="copy" type="button" data-copy="npx eas-cli@latest submit --platform ios --latest">Copy submit command</button></div>
+          <div class="annotations"><p><b>1</b> Confirm the bundle identifier exactly matches <code>com.social24x7.app</code>.</p><p><b>2</b> Submission sends the IPA to App Store Connect; invite TestFlight testers only after Apple finishes processing it.</p></div>
+        </div>
+      </article>
+
+      <article class="publish-step" data-tracks="all update">
+        <div class="step-meta"><span>08</span><label><input type="checkbox" data-progress="update"> Complete</label></div>
+        <div class="step-body">
+          <div class="step-copy"><p class="eyebrow">Over-the-air updates</p><h3>Publish compatible JavaScript and asset changes</h3><p>EAS Update cannot ship new native modules, permission changes, or native configuration. Those require a new store build. Test on <code>preview</code> before publishing to <code>production</code>.</p></div>
+          <div class="screen lane-screen"><div class="browser-bar"><span>expo.dev</span><b>Updates</b></div><div class="lanes"><div><small>PREVIEW CHANNEL</small><b>preview</b><span>Test update</span></div><i>→</i><div><small>PRODUCTION CHANNEL</small><b>production</b><span>Released build</span></div></div><div class="update-card"><code>eas update --channel preview --message "QA fix" --environment preview</code><b>Update published</b></div><span class="pin p4">1</span><span class="pin p9">2</span></div>
+          <div class="command-pair"><button class="copy" type="button" data-copy="npx eas-cli@latest update --channel preview --message &quot;QA fix&quot; --environment preview">Copy preview update</button><button class="copy" type="button" data-copy="npx eas-cli@latest update --channel production --message &quot;Release fix&quot; --environment production">Copy production update</button></div>
+          <div class="annotations"><p><b>1</b> Publish and verify on the Preview channel first.</p><p><b>2</b> Use the Production environment explicitly; SDK 55+ requires it for EAS Update.</p></div>
+        </div>
+      </article>
+
+      <article class="publish-step" data-tracks="all web">
+        <div class="step-meta"><span>09</span><label><input type="checkbox" data-progress="web"> Complete</label></div>
+        <div class="step-body">
+          <div class="step-copy"><p class="eyebrow">Web / PWA</p><h3>Export and deploy the installable browser app</h3><p>The repository includes a manifest, service worker, PWA icons, and Vercel SPA configuration. Build locally, inspect <code>dist/</code>, then deploy the same output.</p></div>
+          <div class="screen terminal"><div class="screen-bar"><i></i><i></i><i></i><b>Terminal — PWA release</b></div><pre><span class="prompt">$</span> npm run build:web
+Web Bundled …
+Exported: dist
+
+<span class="prompt">$</span> ls dist/manifest.json dist/sw.js
+dist/manifest.json  dist/sw.js
+
+<span class="prompt">$</span> npx vercel --prod
+✔ Production deployment ready</pre><button class="copy" type="button" data-copy="npm run build:web\nls dist/manifest.json dist/sw.js\nnpx vercel --prod">Copy commands</button><span class="pin p1">1</span><span class="pin p6">2</span></div>
+          <div class="annotations"><p><b>1</b> Do not deploy if the production web export fails or omits the PWA manifest/service worker.</p><p><b>2</b> Confirm the production domain, HTTPS, Supabase Auth redirects, and caching behavior after deployment.</p></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section checklist-section" id="release-checklist">
+      <header class="section-head"><div><p class="eyebrow">Final acceptance</p><h2>Release checklist</h2></div><p>A successful upload is not the same as a safe production release.</p></header>
+      <div class="checklist">
+        <label><input type="checkbox" data-progress="clean"> Git worktree is clean and the intended commit is pushed.</label>
+        <label><input type="checkbox" data-progress="staging"> Preview builds use isolated staging data and identities.</label>
+        <label><input type="checkbox" data-progress="migrations"> Required Supabase migrations are applied and RLS-tested on staging.</label>
+        <label><input type="checkbox" data-progress="secrets"> Expo/Vercel tokens were rotated and secrets are stored outside source control.</label>
+        <label><input type="checkbox" data-progress="devices"> Android and iOS smoke tests pass on real devices.</label>
+        <label><input type="checkbox" data-progress="stores"> Store screenshots, privacy declarations, support URL, and legal content are approved.</label>
+        <label><input type="checkbox" data-progress="payments"> Online payments remain disabled until signed webhooks and reconciliation are verified.</label>
+        <label><input type="checkbox" data-progress="rollback"> Previous build, database backup, monitoring, and rollback owner are recorded.</label>
+      </div>
+      <div class="progress"><div><span id="progress-bar"></span></div><p id="progress-copy">0 of 17 guide checks complete</p><button type="button" id="reset-progress">Reset progress</button></div>
+    </section>
+
+    <section class="section sources">
+      <header class="section-head"><div><p class="eyebrow">Authoritative references</p><h2>Official publishing documentation</h2></div></header>
+      <div class="source-grid">
+        <a href="https://docs.expo.dev/build/setup/"><b>Configure EAS Build</b><span>Expo documentation ↗</span></a>
+        <a href="https://docs.expo.dev/build-reference/apk/"><b>Build installable APKs</b><span>Expo documentation ↗</span></a>
+        <a href="https://docs.expo.dev/deploy/submit-to-app-stores/"><b>Submit to app stores</b><span>Expo documentation ↗</span></a>
+        <a href="https://docs.expo.dev/eas-update/getting-started/"><b>Publish EAS Updates</b><span>Expo documentation ↗</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer><div><strong>Social24x7 Expo publishing guide</strong><p>Built for the repository configuration verified on 7 December 2026.</p></div><a href="https://github.com/founditup/social24x7chirag">Repository ↗</a></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite">Command copied</div>
+  <script src="app.js" defer></script>
+</body>
+</html>
