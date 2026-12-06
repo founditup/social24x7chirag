@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <title>Social24x7 — Production Evidence Report</title>
+  <meta name="description" content="Evidence-backed production readiness report for Social24x7.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to report</a>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Social24x7 evidence report home">
+      <span class="brand-mark" aria-hidden="true">24·7</span>
+      <span><strong>Social24x7</strong><small>Production evidence report</small></span>
+    </a>
+    <nav aria-label="Report sections"><a href="#evidence">Evidence</a><a href="#changes">Changes</a><a href="#release">Release</a></nav>
+    <button class="button button-dark" id="print-report" type="button">Print / Save PDF</button>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <p class="eyebrow">Verified 7 December 2026 · Commit f5c970d</p>
+        <h1>Source hardened.<br>Production release conditional.</h1>
+        <p class="lede">A client-readable record of what changed, what passed, what remains migration-pending, and which release controls still require project-owner access.</p>
+        <div class="hero-actions"><a class="button button-dark" href="#evidence">Review evidence</a><a class="button" href="../social24x7-production-readiness-report.md">Open full handoff</a></div>
+      </div>
+      <aside class="decision-card" aria-label="Release decision">
+        <span class="decision-label">Release decision</span><strong>Conditional</strong>
+        <p>Approved for source review and staging deployment. Not approved for unrestricted production commerce.</p>
+        <dl><div><dt>Source</dt><dd>Passed</dd></div><div><dt>Web build</dt><dd>Passed</dd></div><div><dt>Remote migrations</dt><dd>Pending</dd></div><div><dt>Payments</dt><dd>Provider required</dd></div></dl>
+      </aside>
+    </section>
+
+    <section class="metrics" aria-label="Verification summary">
+      <article><span>01</span><strong>220</strong><p>automated tests passed</p></article>
+      <article><span>02</span><strong>0</strong><p>automated test failures</p></article>
+      <article><span>03</span><strong>21/21</strong><p>Expo Doctor checks passed</p></article>
+      <article><span>04</span><strong>3</strong><p>captured evidence exhibits</p></article>
+    </section>
+
+    <section class="section" id="evidence">
+      <div class="section-heading"><div><p class="eyebrow">Evidence exhibits</p><h2>Visible, inspectable proof</h2></div><p>Every captured exhibit is redacted of tokens and customer data. Select an image to inspect it at full size.</p></div>
+      <div class="evidence-grid">
+        <article class="evidence-card evidence-card-tall">
+          <button class="image-button" type="button" data-lightbox="../evidence/screenshots/e01-auth-login-mobile.png" data-caption="E01 — Mobile login contains Email and Password only. The unsafe post-session phone gate is absent."><img src="../evidence/screenshots/e01-auth-login-mobile.png" alt="Mobile Social24x7 login showing email and password fields only"></button>
+          <div class="evidence-copy"><span>E01 · AUTH01 / AUTH02</span><h3>Safe personal login</h3><ol><li>Email and password are the only personal-login inputs.</li><li>The former client-side phone gate is removed.</li><li>Rate-limit errors map to a safe cooldown message.</li></ol></div>
+        </article>
+        <article class="evidence-card">
+          <button class="image-button" type="button" data-lightbox="../evidence/screenshots/e09-expo-doctor-21-of-21.png" data-caption="E09 — Expo Doctor validates the Expo SDK 57 dependency and configuration contract."><img src="../evidence/screenshots/e09-expo-doctor-21-of-21.png" alt="Expo Doctor evidence showing 21 of 21 checks passed"></button>
+          <div class="evidence-copy"><span>E09 · OPS13</span><h3>Expo SDK compatibility</h3><p>All 21 Expo Doctor checks pass after aligning the SDK 57 patch versions.</p></div>
+        </article>
+        <article class="evidence-card">
+          <button class="image-button" type="button" data-lightbox="../evidence/screenshots/e10-automated-test-summary.png" data-caption="E10 — All ten integrated test suites pass: 220 tests, zero failures."><img src="../evidence/screenshots/e10-automated-test-summary.png" alt="Automated verification evidence showing 220 tests passed and zero failed"></button>
+          <div class="evidence-copy"><span>E10 · OPS11</span><h3>Integrated verification</h3><p>Ten suites pass together. TypeScript and the production web/PWA export also complete successfully.</p></div>
+        </article>
+      </div>
+      <div class="notice"><strong>Staging evidence still required.</strong><p>Authenticated story, order-chat, seller, wallet, and checkout captures require isolated staging identities and seeded records. They were not fabricated and production customer data was not used.</p></div>
+    </section>
+
+    <section class="section section-bordered" id="changes">
+      <div class="section-heading"><div><p class="eyebrow">Defect disposition</p><h2>Implementation evidence</h2></div><p>Filter by release state. Migration-pending work exists in source but has not been applied to the target Supabase project.</p></div>
+      <div class="filters" role="group" aria-label="Filter evidence by status">
+        <button class="filter is-active" type="button" data-filter="all">All <span id="all-count">18</span></button>
+        <button class="filter" type="button" data-filter="implemented">Implemented</button>
+        <button class="filter" type="button" data-filter="pending">Migration pending</button>
+        <button class="filter" type="button" data-filter="partial">Partial</button>
+        <button class="filter" type="button" data-filter="blocked">External blocker</button>
+      </div>
+      <div class="evidence-table" role="table" aria-label="Defect implementation evidence">
+        <div class="table-row table-head" role="row"><span>ID</span><span>State</span><span>Evidence and disposition</span></div>
+        <div class="table-row" role="row" data-status="implemented"><b>AUTH01–02</b><span class="status implemented">Implemented</span><p>Email/password login replaces the unsafe post-auth phone check; friendly 429 handling is tested.</p></div>
+        <div class="table-row" role="row" data-status="partial"><b>AUTH03</b><span class="status partial">Partial</span><p>Phone uniqueness exists. OTP verification and legacy-phone remediation require an SMS provider and admin access.</p></div>
+        <div class="table-row" role="row" data-status="implemented"><b>SOC01 / SOC09</b><span class="status implemented">Implemented</span><p>Story and post media remain local until explicit Share or Post, preventing cancel-time orphan uploads.</p></div>
+        <div class="table-row" role="row" data-status="implemented"><b>SOC02 / SOC07</b><span class="status implemented">Implemented</span><p>Author-scoped delete controls exist; highlight creation is owner-only.</p></div>
+        <div class="table-row" role="row" data-status="pending"><b>CHAT01–03</b><span class="status pending">Migration pending</span><p>Order-chat assignment, owner reply authorization, and unambiguous phone discovery are authored in a hardened migration.</p></div>
+        <div class="table-row" role="row" data-status="implemented"><b>CHAT05 / 08 / 09</b><span class="status implemented">Implemented</span><p>Order totals are explicit, incoming requests are nonblocking and deduplicated, and developer copy is removed.</p></div>
+        <div class="table-row" role="row" data-status="pending"><b>ONB01 / CHK01</b><span class="status pending">Migration pending</span><p>Indian state aliases normalize to canonical two-letter codes on client and server.</p></div>
+        <div class="table-row" role="row" data-status="implemented"><b>CHK03–06</b><span class="status implemented">Implemented</span><p>Fee totals are upfront, private inventory is hidden, the Assistant avoids transactional routes, and checkout is honestly COD-only.</p></div>
+        <div class="table-row" role="row" data-status="pending"><b>ORD01–02</b><span class="status pending">Migration pending</span><p>Seller-authorized delivery snapshots and stable S24 order references are authored and covered by contracts.</p></div>
+        <div class="table-row" role="row" data-status="implemented"><b>PAY04</b><span class="status implemented">Implemented</span><p>User-facing mining language is replaced with Daily Rewards and reward-points language.</p></div>
+        <div class="table-row" role="row" data-status="implemented"><b>DIS01–03</b><span class="status implemented">Implemented</span><p>Unapproved high-risk features are hidden and direct routes are gated; Discover supports wider layouts.</p></div>
+        <div class="table-row" role="row" data-status="blocked"><b>PAY01–02</b><span class="status blocked">External blocker</span><p>Real payment and payout workflows require merchant/KYC accounts, provider credentials, webhooks, reconciliation, and policy approval.</p></div>
+        <div class="table-row" role="row" data-status="blocked"><b>OPS01–03</b><span class="status blocked">External blocker</span><p>Separate staging, target-project administration, canonical domain, SMTP, and SMS configuration require owner access.</p></div>
+        <div class="table-row" role="row" data-status="blocked"><b>WEB01</b><span class="status blocked">External blocker</span><p>Final legal pages require company identity, grievance details, commercial rules, and counsel-approved text.</p></div>
+        <div class="table-row" role="row" data-status="partial"><b>OPS04–13</b><span class="status partial">Partial</span><p>Contract coverage and builds are strong; monitoring, full E2E, accessibility, performance budgets, and restore drills remain.</p></div>
+        <div class="table-row" role="row" data-status="implemented"><b>SDK57</b><span class="status implemented">Implemented</span><p>Expo, Router, Updates, Camera, Location, and related packages align with the installed SDK 57 contract.</p></div>
+        <div class="table-row" role="row" data-status="pending"><b>DB-M01</b><span class="status pending">Migration pending</span><p><code>20261206230456_harden_business_chat_assignments.sql</code> is reviewed in source and unapplied remotely.</p></div>
+        <div class="table-row" role="row" data-status="pending"><b>DB-M02</b><span class="status pending">Migration pending</span><p><code>20261206230705_commerce_order_state_hardening.sql</code> adds state normalization, public references, and payment-mode guards.</p></div>
+      </div>
+      <p class="filter-result" id="filter-result" aria-live="polite">Showing all 18 evidence items.</p>
+    </section>
+
+    <section class="section test-section">
+      <div class="section-heading"><div><p class="eyebrow">Automated verification</p><h2>Ten suites, one integrated worktree</h2></div><p>The figures below come from the final combined test execution.</p></div>
+      <div class="test-grid">
+        <div><span>Authentication</span><b>15 / 15</b></div><div><span>Business chat</span><b>53 / 53</b></div><div><span>Games</span><b>9 / 9</b></div><div><span>Creator commerce</span><b>34 / 34</b></div><div><span>Checkout</span><b>12 / 12</b></div><div><span>Seller Studio</span><b>15 / 15</b></div><div><span>Team management</span><b>27 / 27</b></div><div><span>Nearby</span><b>3 / 3</b></div><div><span>Social + Wallet</span><b>22 / 22</b></div><div><span>Assistant</span><b>30 / 30</b></div>
+      </div>
+    </section>
+
+    <section class="section release-section" id="release">
+      <div class="section-heading"><div><p class="eyebrow">Release boundary</p><h2>What must happen next</h2></div><p>The public Supabase key correctly supports client access but cannot authorize database administration.</p></div>
+      <div class="release-grid"><article><span>1</span><h3>Create isolated staging</h3><p>Use separate Supabase, EAS, and web projects with staging-only identities and data.</p></article><article><span>2</span><h3>Apply migrations safely</h3><p>Review and deploy both migrations to staging, then run RLS and cross-user probes.</p></article><article><span>3</span><h3>Connect providers</h3><p>Provision SMTP, SMS, payment, payout, monitoring, and approved domains.</p></article><article><span>4</span><h3>Capture acceptance evidence</h3><p>Complete E02–E08 with staging records on Android, iOS, and responsive web.</p></article></div>
+      <div class="access-boundary"><div><p class="eyebrow">Target project</p><h3>kcuxyxqtfkxrbtmugjsn</h3></div><p>Administrative access was not available. No unrelated Supabase project was changed, and no migration is represented as remotely deployed.</p></div>
+    </section>
+  </main>
+
+  <footer><div><strong>Social24x7 evidence report</strong><p>Generated from repository evidence at commit f5c970d.</p></div><a href="https://github.com/founditup/social24x7chirag/commit/f5c970dae54ec583f60135cf56cc638119b654e3">View commit</a></footer>
+  <dialog id="lightbox" aria-label="Evidence image viewer"><button id="close-lightbox" type="button" aria-label="Close image viewer">Close</button><figure><img id="lightbox-image" alt=""><figcaption id="lightbox-caption"></figcaption></figure></dialog>
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -13,6 +13,7 @@
 
   [Documentation](https://social24x7-docs.vercel.app) ·
   [API Explorer](https://social24x7-docs.vercel.app/api-reference) ·
+  [Evidence Report](docs/evidence-report/index.html) ·
   [Report an issue](https://github.com/founditup/social24x7chirag/issues)
 </div>
 
